@@ -31,6 +31,98 @@ button, a, .circle {
 button:focus-visible, a:focus-visible { outline: 2px solid #ffdb9f; outline-offset: 5px; }
 body:has(dialog[open]) { overflow: hidden; }
 .story { min-height: 100svh; min-height: 100dvh; overflow-x: clip; }
+.pin-gate {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom));
+  color: #fff7f0;
+  background: linear-gradient(135deg, #0d0c247a, #23122b6e), url("/midnight-optimized.webp") center / cover no-repeat;
+}
+.pin-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 430px);
+  padding: clamp(25px, 5vh, 42px) clamp(20px, 6vw, 40px) 22px;
+  border: 1px solid #ffdbb947;
+  border-radius: 30px;
+  background: linear-gradient(160deg, #271b3ecc, #13112ae0);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 28px 90px #060312a8, inset 0 1px 0 #fff2de26;
+  text-align: center;
+}
+.pin-badge {
+  display: inline-block;
+  padding: 7px 17px;
+  border: 1px solid #ffdaa34d;
+  border-radius: 999px;
+  color: var(--gold);
+  background: #ffdaa318;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+.pin-kicker {
+  margin-top: 16px;
+  color: var(--peach);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+.pin-for { display: block; margin-top: 8px; font-size: 28px; color: var(--cream); }
+.pin-name {
+  color: #ffcac2;
+  font-size: clamp(42px, 11vw, 62px);
+  line-height: 1.15;
+  text-shadow: 0 0 24px #ff9aa84a, 0 2px 6px #12081f80;
+}
+.pin-prompt { margin: 16px 0 12px; color: #f6e7e2cc; font-size: 15px; }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin: 12px 0 20px; }
+.pin-dots span {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ffdaa366;
+  background: #ffffff0a;
+  border-radius: 50%;
+  transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.pin-dots span.filled {
+  background: linear-gradient(135deg, #ffe1c8, #ffb9b9);
+  border-color: #ffe7d9;
+  box-shadow: 0 0 12px #ffb9b999;
+  transform: scale(1.08);
+}
+.pin-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: min(100%, 300px); margin: 0 auto; }
+.pin-keypad button, .pin-keypad > span {
+  min-width: 0;
+  height: clamp(48px, 7.5vh, 62px);
+  border-radius: 17px;
+}
+.pin-keypad button {
+  color: var(--cream);
+  background: linear-gradient(160deg, #ffffff18, #ffffff0b);
+  border: 1px solid #ffdbb92b;
+  box-shadow: 0 6px 18px #07041545, inset 0 1px 0 #fff4e61f;
+  font-family: var(--bodoni), Georgia, serif;
+  font-size: 25px;
+  transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+@media (hover: hover) {
+  .pin-keypad button:hover {
+    background: #ffdaa324;
+    border-color: #ffdaa366;
+    color: #fff8ef;
+  }
+}
+.pin-keypad button:active { transform: scale(.95); background: #ffb9b936; border-color: #ffcac288; }
+.pin-keypad button[aria-label="Delete last digit"] { color: var(--peach); font-family: var(--dm), sans-serif; font-size: 22px; }
+.pin-error { min-height: 20px; margin-top: 12px; color: #ff9aa8; font-size: 13px; }
 .story header {
   height: var(--header-height);
   padding: 0 clamp(22px, 4.3vw, 88px);

@@ -42,20 +42,39 @@
 .moments figcaption { padding: 18px 0 12px; font-size: 35px; line-height: 1; }
 .album-stack {
   width: min(22vw, 26.5svh, 276px);
-  aspect-ratio: 0.545;
+  aspect-ratio: 0.485;
   margin-block: clamp(22px, 3.7svh, 42px) 23px;
 }
-.album .print { padding: 11px 11px 0; user-select: none; transition: none; }
+.album .print {
+  display: flex;
+  flex-direction: column;
+  padding: 11px 11px 12px;
+  user-select: none;
+  transition: none;
+}
 .photo-slot { transition: transform .56s cubic-bezier(.2,.85,.22,1), opacity .4s, filter .4s; }
-.album .photo-mat { aspect-ratio: 0.55; background: #f6ead7; isolation: isolate; }
-.album .print img { aspect-ratio: 0.55; object-fit: contain; object-position: center; background: transparent; }
+.album .photo-mat { flex: 1 1 0; min-height: 0; width: 100%; background: #f6ead7; isolation: isolate; }
+.album .print img { width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent; }
 .album .photo-full { position: relative; z-index: 1; }
 .album .print .strip { object-fit: contain; background-color: #f6ead7; }
-.album .caption { font-size: clamp(24px, 3.7svh, 36px); line-height: 1.1; margin-block: 4.5%; }
+.album .caption {
+  flex-shrink: 0;
+  font-size: clamp(22px, 3.1svh, 32px);
+  line-height: 1.2;
+  padding-top: 10px;
+  margin-block: 0;
+}
 .photo-slot[data-position="0"] { z-index: 3; }
 .photo-slot[data-position="0"] .print { cursor: grab; }
 .photo-slot[data-position="0"] .print:active { cursor: grabbing; }
-.expand { background: #0d0d22a8; color: white; }
+.expand {
+  z-index: 2;
+  background: linear-gradient(135deg, #7b3050e8, #441f3fe8);
+  color: #ffe8cf;
+  border: 1px solid #ffcaa878;
+  box-shadow: 0 4px 12px #1909224d;
+  backdrop-filter: blur(6px);
+}
 .photo-slot[data-position="1"], .photo-slot[data-position="-1"] { z-index: 2; filter: brightness(.78); }
 .photo-slot[data-position="1"] { transform: translateX(87%) rotate(10deg) scale(.81); }
 .photo-slot[data-position="-1"] { transform: translateX(-87%) rotate(-10deg) scale(.81); }
@@ -241,8 +260,8 @@
   .moments .print img { object-position: center; }
   .moments figcaption { font-size: clamp(28px, 8vw, 35px); }
   .album-stack { width: min(45vw, 28.8svh, 250px); min-width: 185px; margin-block: 36px; }
-  .album .print { padding: 8px 8px 0; }
-  .album .caption { font-size: clamp(23px, 6.5vw, 31px); }
+  .album .print { padding: 8px 8px 10px; }
+  .album .caption { font-size: clamp(20px, 5.5vw, 28px); padding-top: 7px; }
   .photo-slot[data-position="1"] { transform: translateX(13%) rotate(8deg) scale(.95); }
   .photo-slot[data-position="-1"] { transform: translateX(-13%) rotate(-8deg) scale(.95); }
   .album-stack .next { left: calc(100% + 15px); }
@@ -311,6 +330,6 @@
   .star-orbit { width: 84px; margin-bottom: 4px; }
   .wish p { margin: 8px auto 15px; }
   .album-stack { min-width: 180px; }
-  .album .caption { font-size: 20px; }
+  .album .caption { font-size: 18px; padding-top: 4px; }
   .postcard-note { min-height: 0; }
 }

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion, useSpring } from "framer-motion";
-import { ArrowLeft, ArrowRight, Heart, Mail, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Heart, Mail } from "lucide-react";
 import { chapters, fullRecipient, recipient, sender } from "./story";
 import { Album, Favourites, Letter, Moments } from "./chapters";
 import { Surprises } from "./surprises";
@@ -74,13 +74,189 @@ function Music({ playing, failed, onToggle }: { playing: boolean; failed: boolea
   );
 }
 
+function LoginFireworks() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const scale = Math.min(2, devicePixelRatio || 1);
+      width = innerWidth;
+      height = innerHeight;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.globalCompositeOperation = "lighter";
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    type Spark = {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      born: number;
+      duration: number;
+      color: string;
+    };
+
+    const palette = ["#ffdd8d", "#ffe7b8", "#ffb0b0", "#ff9eb3", "#edd5ff"];
+    const sparks: Spark[] = [];
+    const skyZones = [0.16, 0.84, 0.25, 0.74, 0.5];
+    let zoneIndex = 0;
+
+    const spawnBurst = (now: number, xRatio?: number, yRatio?: number) => {
+      const baseZone = xRatio ?? skyZones[zoneIndex++ % skyZones.length];
+      const cx = (baseZone + (Math.random() - 0.5) * 0.14) * width;
+      const cy = (yRatio ?? (0.14 + Math.random() * 0.32)) * height;
+      const primary = palette[Math.floor(Math.random() * palette.length)];
+      const secondary = palette[(palette.indexOf(primary) + 2) % palette.length];
+      const count = 78;
+      const maxSpeed = Math.min(width * 0.34, height * 0.32);
+
+      for (let n = 0; n < count; n++) {
+        const angle = (n / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
+        const speed = maxSpeed * (0.42 + Math.random() * 0.72);
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          born: now,
+          duration: 1.45 + Math.random() * 1.15,
+          color: n % 4 === 0 ? secondary : primary,
+        });
+      }
+    };
+
+    const start = performance.now();
+    spawnBurst(start, 0.18, 0.26);
+    spawnBurst(start - 420, 0.83, 0.24);
+    let lastSpawn = start;
+    let frame = 0;
+
+    const paint = (now: number) => {
+      frame = requestAnimationFrame(paint);
+      if (document.hidden) {
+        lastSpawn = now;
+        return;
+      }
+      if (now - lastSpawn > 920) {
+        spawnBurst(now);
+        lastSpawn = now;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        const t = (now - s.born) / 1000;
+        if (t < 0) continue;
+        if (t > s.duration) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        const tail = Math.max(0, t - 0.12);
+        const from = (1 - Math.exp(-1.75 * tail)) / 1.75;
+        const to = (1 - Math.exp(-1.75 * t)) / 1.75;
+        const x = s.x + s.vx * to;
+        const y = s.y + s.vy * to + 38 * t * t;
+
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = (1 - t / s.duration) * 0.9;
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(s.x + s.vx * from, s.y + s.vy * from + 38 * tail * tail);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff4c9";
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+    };
+
+    frame = requestAnimationFrame(paint);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  return <canvas className="fixed inset-0 w-full h-full pointer-events-none" ref={ref} aria-hidden="true" />;
+}
+
+function PinGate({ onUnlock }: { onUnlock: () => void }) {
+  const [digits, setDigits] = useState("");
+  const [error, setError] = useState(false);
+
+  const addDigit = useCallback((digit: string) => {
+    if (digits.length >= 4) return;
+    setError(false);
+    const next = digits + digit;
+    if (next.length === 4) {
+      if (next === "1519") onUnlock();
+      else setError(true);
+      setDigits("");
+      return;
+    }
+    setDigits(next);
+  }, [digits, onUnlock]);
+
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (/^\d$/.test(event.key)) addDigit(event.key);
+      if (event.key === "Backspace") {
+        setDigits((value) => value.slice(0, -1));
+        setError(false);
+      }
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [addDigit]);
+
+  return (
+    <main className="pin-gate">
+      <LoginFireworks />
+      <section className="pin-card" aria-labelledby="pin-title">
+        <span className="pin-badge">✦ Happy New Year 2027 ✦</span>
+        <p className="pin-kicker">A LITTLE SURPRISE AWAITS</p>
+        <span className="pin-for font-display">For</span>
+        <h1 id="pin-title" className="pin-name font-script">{fullRecipient}</h1>
+        <p className="pin-prompt">Enter the secret code to open it</p>
+        <div className="pin-dots" aria-label={`${digits.length} of 4 digits entered`}>
+          {Array.from({ length: 4 }, (_, i) => (
+            <span key={i} className={i < digits.length ? "filled" : ""} />
+          ))}
+        </div>
+        <div className="pin-keypad" aria-label="Secret code keypad">
+          {[
+            "1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back",
+          ].map((key, i) => key ? (
+            <button key={key} type="button" aria-label={key === "back" ? "Delete last digit" : key}
+              onClick={() => key === "back" ? (setDigits((value) => value.slice(0, -1)), setError(false)) : addDigit(key)}>
+              {key === "back" ? "⌫" : key}
+            </button>
+          ) : <span key={`empty-${i}`} aria-hidden="true" />)}
+        </div>
+        <p className="pin-error" role="status" aria-live="polite">
+          {error ? "Code sahi nahi hai. Phir se try karo." : " "}
+        </p>
+      </section>
+    </main>
+  );
+}
+
 function Header({ index, playing, failed, onToggleMusic }: {
   index: number;
   playing: boolean;
   failed: boolean;
   onToggleMusic: () => void;
 }) {
-  const menu = useRef<HTMLDialogElement>(null);
   return (
     <header className="relative z-10 flex items-center justify-between">
       <a className="brand inline-flex items-center font-script" href="#home" aria-label="For You, home">
@@ -108,34 +284,7 @@ function Header({ index, playing, failed, onToggleMusic }: {
       )}
       <div className="flex items-center gap-3">
         <Music playing={playing} failed={failed} onToggle={onToggleMusic} />
-        <button className="circle glass" aria-label="Open chapters" aria-haspopup="dialog"
-          onClick={() => menu.current?.showModal()}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M3 8.5h18M3 15.5h18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </svg>
-        </button>
       </div>
-      <dialog className="menu" ref={menu} aria-label="Chapters"
-        onClick={(event) => { if (event.target === menu.current) menu.current.close(); }}>
-        <div className="px-7 pt-5 pb-7 sm:px-9">
-          <div className="flex items-center justify-between pb-4">
-            <h2 className="font-script text-4xl pt-2">Chapters</h2>
-            <button aria-label="Close chapters" className="circle" onClick={() => menu.current?.close()}>
-              <X size={22} />
-            </button>
-          </div>
-          <nav>
-            {chapters.map(({ name, slug }, i) => (
-              <a key={slug} aria-current={i === index ? "page" : undefined} href={"#" + slug}
-                onClick={() => menu.current?.close()} className="flex items-center gap-4 py-4">
-                <span className="text-xs opacity-65">0{i + 1}</span>
-                {name}
-                {i === index && <Heart className="ml-auto" size={15} fill="currentColor" />}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </dialog>
     </header>
   );
 }
@@ -239,6 +388,8 @@ function Chapter({ index, onOpen }: { index: number; onOpen: () => void }) {
 export default function Page() {
   const index = useSyncExternalStore(subscribe, currentChapter, () => 0);
   const audio = useRef<HTMLAudioElement>(null);
+  const unlockedRef = useRef(false);
+  const [unlocked, setUnlocked] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -246,27 +397,52 @@ export default function Page() {
     const player = audio.current;
     if (!player) return;
 
-    player.volume = 0.45;
-    player.play()
-      .then(() => setFailed(false))
-      .catch(() => setFailed(true));
+    if (!unlocked) {
+      unlockedRef.current = false;
+      player.pause();
+      player.currentTime = 0;
+      return;
+    }
 
-    const stopWhenHidden = () => {
-      if (document.visibilityState === "hidden") player.pause();
-    };
-    const stopWhenClosed = () => player.pause();
-    window.addEventListener("pagehide", stopWhenClosed);
-    document.addEventListener("visibilitychange", stopWhenHidden);
-    return () => {
-      window.removeEventListener("pagehide", stopWhenClosed);
-      document.removeEventListener("visibilitychange", stopWhenHidden);
+    unlockedRef.current = true;
+    if (player.paused && !document.hidden) {
+      player.volume = 0.45;
+      player.play()
+        .then(() => setFailed(false))
+        .catch(() => setFailed(true));
+    }
+
+    const stopPlayback = () => {
       player.pause();
     };
-  }, []);
+    const stopAndReset = () => {
+      player.pause();
+      player.currentTime = 0;
+    };
+    const stopWhenHidden = () => {
+      if (document.hidden || document.visibilityState === "hidden") {
+        stopPlayback();
+      }
+    };
+
+    window.addEventListener("pagehide", stopAndReset);
+    window.addEventListener("beforeunload", stopAndReset);
+    window.addEventListener("unload", stopAndReset);
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    document.addEventListener("freeze", stopPlayback);
+    return () => {
+      window.removeEventListener("pagehide", stopAndReset);
+      window.removeEventListener("beforeunload", stopAndReset);
+      window.removeEventListener("unload", stopAndReset);
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      document.removeEventListener("freeze", stopPlayback);
+      stopAndReset();
+    };
+  }, [unlocked]);
 
   function startMusic() {
     const player = audio.current;
-    if (!player || !player.paused) return;
+    if (!unlockedRef.current || !player || !player.paused || document.hidden) return;
     setFailed(false);
     player.volume = 0.45;
     player.play().catch(() => setFailed(true));
@@ -274,7 +450,7 @@ export default function Page() {
 
   function toggleMusic() {
     const player = audio.current;
-    if (!player) return;
+    if (!unlockedRef.current || !player) return;
     if (!player.paused) {
       player.pause();
       return;
@@ -282,22 +458,42 @@ export default function Page() {
     startMusic();
   }
 
+  function unlockSite() {
+    unlockedRef.current = true;
+    setUnlocked(true);
+    startMusic();
+  }
+
   return (
     <MotionConfig reducedMotion="user">
-      <audio ref={audio} src="/first-light.mp3" preload="none" loop
-        onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      <div className={"story relative isolate flex flex-col " + (index === 0 ? "cover" : "inside")}>
-        <Sky open={index === 0 || index === 6} />
-        <Header index={index} playing={playing} failed={failed} onToggleMusic={toggleMusic} />
-        <AnimatePresence mode="wait">
-          <Chapter key={index} index={index} onOpen={startMusic} />
-        </AnimatePresence>
-        {index === 0 && (
-          <footer className="signature absolute inset-x-0 text-center">
-            <span>From</span> <span className="font-script">{sender}</span>
-          </footer>
-        )}
-      </div>
+      <audio
+        ref={audio}
+        src="/first-light.mp3"
+        preload="none"
+        loop
+        onPlay={(event) => {
+          if (!unlockedRef.current) {
+            event.currentTarget.pause();
+            event.currentTarget.currentTime = 0;
+          }
+        }}
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+      />
+      {!unlocked ? <PinGate onUnlock={unlockSite} /> : (
+        <div className={"story relative isolate flex flex-col " + (index === 0 ? "cover" : "inside")}>
+          <Sky open={index === 0 || index === 6} />
+          <Header index={index} playing={playing} failed={failed} onToggleMusic={toggleMusic} />
+          <AnimatePresence mode="wait">
+            <Chapter key={index} index={index} onOpen={startMusic} />
+          </AnimatePresence>
+          {index === 0 && (
+            <footer className="signature absolute inset-x-0 text-center">
+              <span>From</span> <span className="font-script">{sender}</span>
+            </footer>
+          )}
+        </div>
+      )}
     </MotionConfig>
   );
 }
