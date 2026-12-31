@@ -211,6 +211,7 @@ function LoginFireworks({ burstRef }: { burstRef: React.MutableRefObject<((x: nu
 function PinGate({ onUnlock }: { onUnlock: () => void }) {
   const [digits, setDigits] = useState("");
   const [error, setError] = useState(false);
+  const [errorCount, setErrorCount] = useState(0);
   const burstRef = useRef<((x: number, y: number) => void) | null>(null);
 
   const addDigit = useCallback((digit: string) => {
@@ -219,7 +220,10 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
     const next = digits + digit;
     if (next.length === 4) {
       if (next === "1519") onUnlock();
-      else setError(true);
+      else {
+        setError(true);
+        setErrorCount((count) => count + 1);
+      }
       setDigits("");
       return;
     }
@@ -274,9 +278,13 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
             </button>
           ) : <span key={`empty-${i}`} aria-hidden="true" />)}
         </div>
-        <p className="pin-error" role="status" aria-live="polite">
-          {error ? "Code sahi nahi hai. Phir se try karo." : " "}
-        </p>
+        <div className="pin-error" role="status" aria-live="polite">
+          {error && (
+            <span key={errorCount} className="pin-error-pill">
+              Wrong password! Phir se try karo.
+            </span>
+          )}
+        </div>
       </section>
     </main>
   );

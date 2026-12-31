@@ -122,7 +122,36 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 .pin-keypad button:active { transform: scale(.95); background: #ffb9b936; border-color: #ffcac288; }
 .pin-keypad button[aria-label="Delete last digit"] { color: var(--peach); font-family: var(--dm), sans-serif; font-size: 22px; }
-.pin-error { min-height: 20px; margin-top: 12px; color: #ff9aa8; font-size: 13px; }
+.pin-error {
+  min-height: 44px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pin-error-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid #ff9aa885;
+  background: linear-gradient(135deg, #7e2541d6, #4b1831e0);
+  color: #ffe0e5;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  box-shadow: 0 8px 24px #12051266, 0 0 18px #ff7b9338;
+  animation: pin-shake .42s ease-out;
+}
+@keyframes pin-shake {
+  0% { opacity: 0; transform: scale(.94) translateX(0); }
+  22% { opacity: 1; transform: scale(1) translateX(-7px); }
+  45% { transform: translateX(6px); }
+  68% { transform: translateX(-4px); }
+  85% { transform: translateX(2px); }
+  100% { transform: translateX(0); }
+}
 .story header {
   height: var(--header-height);
   padding: 0 clamp(22px, 4.3vw, 88px);
