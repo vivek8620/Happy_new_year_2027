@@ -75,7 +75,7 @@ function Fireworks() {
 
 async function downloadCard() {
   const sky = new Image();
-  sky.src = "/midnight-portrait.webp";
+  sky.src = "/midnight-portrait-optimized.webp";
   await Promise.all([sky.decode(), document.fonts.ready]);
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");

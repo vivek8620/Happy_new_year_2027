@@ -26,13 +26,13 @@ export const moments = [
 ];
 
 export const photos: PhotoItem[] = [
-  { src: "/photo4.jpeg", caption: "Pyaari si muskaan", alt: "Bhoomi smiling in a green outfit" },
-  { src: "/portrait-1.webp", caption: "Ek pyaari si ada", alt: "Bhoomi smiling in a red and black outfit" },
-  { src: "/portrait-2.webp", caption: "Thodi si shararat", alt: "Bhoomi smiling behind her hand" },
+  { src: "/photo4-optimized.webp", caption: "Pyaari si muskaan", alt: "Bhoomi smiling in a green outfit" },
+  { src: "/portrait-1-optimized.webp", caption: "Ek pyaari si ada", alt: "Bhoomi smiling in a red and black outfit" },
+  { src: "/portrait-2-optimized.webp", caption: "Thodi si shararat", alt: "Bhoomi smiling behind her hand" },
 ];
 
 export const memoryPhoto: PhotoItem = {
-  src: "/photo1.jpg",
+  src: "/photo1-optimized.webp",
   caption: "That smile",
   alt: "Bhoomi smiling in a red shirt",
 };

@@ -35,7 +35,7 @@ function Sky({ open }: { open: boolean }) {
   return (
     <div className="sky fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
       <motion.div className="stars absolute inset-0" style={{ x, y }}>
-        {Array.from({ length: 38 }, (_, i) => (
+        {Array.from({ length: 24 }, (_, i) => (
           <i key={i} className="star" style={{
             left: ((i * 31.7 + 32) % 98) + "%",
             top: ((i * 19.7 + 4) % 83) + "%",
@@ -48,7 +48,7 @@ function Sky({ open }: { open: boolean }) {
       <div className="shooting-star" />
       {open && (
         <div className="snow">
-          {Array.from({ length: 34 }, (_, i) => (
+          {Array.from({ length: 16 }, (_, i) => (
             <i key={i} style={{
               left: ((i * 43.7) % 101) + "%",
               width: (i % 4) + 2,
@@ -69,7 +69,7 @@ function Music({ playing, failed, onToggle }: { playing: boolean; failed: boolea
       <span className="equalizer" aria-hidden="true">
         <i /><i /><i /><i /><i />
       </span>
-      {failed ? "Try again" : playing ? "Music on" : "Music off"}
+      {failed ? "Tap for music" : playing ? "Music on" : "Music off"}
     </button>
   );
 }
@@ -241,6 +241,28 @@ export default function Page() {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const player = audio.current;
+    if (!player) return;
+
+    player.volume = 0.45;
+    player.play()
+      .then(() => setFailed(false))
+      .catch(() => setFailed(true));
+
+    const stopWhenHidden = () => {
+      if (document.visibilityState === "hidden") player.pause();
+    };
+    const stopWhenClosed = () => player.pause();
+    window.addEventListener("pagehide", stopWhenClosed);
+    document.addEventListener("visibilitychange", stopWhenHidden);
+    return () => {
+      window.removeEventListener("pagehide", stopWhenClosed);
+      document.removeEventListener("visibilitychange", stopWhenHidden);
+      player.pause();
+    };
+  }, []);
 
   function startMusic() {
     const player = audio.current;

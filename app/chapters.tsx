@@ -78,7 +78,6 @@ export function Album() {
         {photos.map(({ src, alt, caption }, i) => {
           const half = Math.floor(count / 2);
           const offset = (i - active + count + half) % count - half;
-          const imageSrc = typeof src === "string" ? src : src.src;
           return (
             <div key={caption + i} className="photo-slot absolute inset-0" data-position={offset}>
               <motion.button className="print w-full h-full" {...swipe} drag={offset === 0 ? "x" : false}
@@ -91,8 +90,6 @@ export function Album() {
                 aria-hidden={offset !== 0}
                 onTap={() => offset === 0 ? preview.current?.showModal() : setActive(i)}>
                 <span className="photo-mat block relative overflow-hidden">
-                  <span aria-hidden="true" className="photo-fill absolute inset-0"
-                    style={{ backgroundImage: `url("${imageSrc}")` }} />
                   <Image src={src} alt={alt} width={640} height={800} sizes="(max-width: 600px) 64vw, 340px"
                     draggable={false} className={"photo-full" + (typeof src !== "string" && src.height / src.width > 1.6 ? " strip" : "")} />
                   {!offset && <span className="expand absolute top-2 right-2 p-2 rounded-full"><Expand size={16} /></span>}

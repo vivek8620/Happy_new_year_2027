@@ -37,7 +37,7 @@ body:has(dialog[open]) { overflow: hidden; }
   padding-top: env(safe-area-inset-top);
 }
 .sky {
-  background: #101231 url("/midnight.webp") center center / 100% 100% no-repeat;
+  background: #101231 url("/midnight-optimized.webp") center center / 100% 100% no-repeat;
   z-index: -1;
 }
 .sky::after {
@@ -56,7 +56,7 @@ body:has(dialog[open]) { overflow: hidden; }
   backdrop-filter: none;
 }
 @media (max-aspect-ratio: 11/10) {
-  .sky { background-image: url("/midnight-portrait.webp"); }
+  .sky { background-image: url("/midnight-portrait-optimized.webp"); }
 }
 @media (min-aspect-ratio: 21/10) {
   .sky { background-size: cover; background-position: 50% 59%; }
@@ -289,6 +289,9 @@ body:has(dialog[open]) { overflow: hidden; }
   .signature span:first-child { font-size: 9px; }
   .signature .font-script { font-size: 26px; }
   .greeting-line { max-width: 93%; }
+}
+@media (max-width: 767px) {
+  .inside .sky::after { backdrop-filter: none; }
 }
 @media (max-width: 365px) {
   .story header { padding-inline: 14px; }
