@@ -74,7 +74,7 @@ function Music({ playing, failed, onToggle }: { playing: boolean; failed: boolea
   );
 }
 
-function LoginFireworks() {
+function LoginFireworks({ burstRef }: { burstRef: React.MutableRefObject<((x: number, y: number) => void) | null> }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -108,18 +108,21 @@ function LoginFireworks() {
 
     const palette = ["#ffdd8d", "#ffe7b8", "#ffb0b0", "#ff9eb3", "#edd5ff"];
     const sparks: Spark[] = [];
-    const skyZones = [0.16, 0.84, 0.25, 0.74, 0.5];
+    const zones = [
+      [0.17, 0.28],
+      [0.5, 0.68],
+      [0.83, 0.25],
+      [0.44, 0.58],
+      [0.24, 0.36],
+      [0.56, 0.74],
+      [0.76, 0.34],
+      [0.5, 0.34],
+    ];
     let zoneIndex = 0;
 
-    const spawnBurst = (now: number, xRatio?: number, yRatio?: number) => {
-      const baseZone = xRatio ?? skyZones[zoneIndex++ % skyZones.length];
-      const cx = (baseZone + (Math.random() - 0.5) * 0.14) * width;
-      const cy = (yRatio ?? (0.14 + Math.random() * 0.32)) * height;
+    const addBurst = (now: number, cx: number, cy: number, count: number, maxSpeed: number, durationBase: number) => {
       const primary = palette[Math.floor(Math.random() * palette.length)];
       const secondary = palette[(palette.indexOf(primary) + 2) % palette.length];
-      const count = 78;
-      const maxSpeed = Math.min(width * 0.34, height * 0.32);
-
       for (let n = 0; n < count; n++) {
         const angle = (n / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.08;
         const speed = maxSpeed * (0.42 + Math.random() * 0.72);
@@ -129,15 +132,29 @@ function LoginFireworks() {
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           born: now,
-          duration: 1.45 + Math.random() * 1.15,
+          duration: durationBase + Math.random() * 0.9,
           color: n % 4 === 0 ? secondary : primary,
         });
       }
     };
 
+    const spawnBurst = (now: number, xRatio?: number, yRatio?: number) => {
+      const [zx, zy] = zones[zoneIndex++ % zones.length];
+      const cx = ((xRatio ?? zx) + (Math.random() - 0.5) * 0.1) * width;
+      const cy = ((yRatio ?? zy) + (Math.random() - 0.5) * 0.1) * height;
+      const onCard = (yRatio ?? zy) > 0.48 && (xRatio ?? zx) > 0.32 && (xRatio ?? zx) < 0.68;
+      const maxSpeed = onCard ? Math.min(width * 0.22, height * 0.2) : Math.min(width * 0.32, height * 0.3);
+      addBurst(now, cx, cy, onCard ? 54 : 78, maxSpeed, onCard ? 1.15 : 1.4);
+    };
+
+    burstRef.current = (x: number, y: number) => {
+      addBurst(performance.now(), x, y, 36, 105, 0.9);
+    };
+
     const start = performance.now();
     spawnBurst(start, 0.18, 0.26);
-    spawnBurst(start - 420, 0.83, 0.24);
+    spawnBurst(start - 350, 0.83, 0.24);
+    spawnBurst(start - 150, 0.5, 0.68);
     let lastSpawn = start;
     let frame = 0;
 
@@ -147,7 +164,7 @@ function LoginFireworks() {
         lastSpawn = now;
         return;
       }
-      if (now - lastSpawn > 920) {
+      if (now - lastSpawn > 760) {
         spawnBurst(now);
         lastSpawn = now;
       }
@@ -168,7 +185,7 @@ function LoginFireworks() {
         const y = s.y + s.vy * to + 38 * t * t;
 
         ctx.strokeStyle = s.color;
-        ctx.globalAlpha = (1 - t / s.duration) * 0.9;
+        ctx.globalAlpha = (1 - t / s.duration) * 0.82;
         ctx.lineWidth = 1.35;
         ctx.beginPath();
         ctx.moveTo(s.x + s.vx * from, s.y + s.vy * from + 38 * tail * tail);
@@ -182,17 +199,19 @@ function LoginFireworks() {
 
     frame = requestAnimationFrame(paint);
     return () => {
+      burstRef.current = null;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [burstRef]);
 
-  return <canvas className="fixed inset-0 w-full h-full pointer-events-none" ref={ref} aria-hidden="true" />;
+  return <canvas className="fixed inset-0 w-full h-full pointer-events-none z-10" ref={ref} aria-hidden="true" />;
 }
 
 function PinGate({ onUnlock }: { onUnlock: () => void }) {
   const [digits, setDigits] = useState("");
   const [error, setError] = useState(false);
+  const burstRef = useRef<((x: number, y: number) => void) | null>(null);
 
   const addDigit = useCallback((digit: string) => {
     if (digits.length >= 4) return;
@@ -209,7 +228,10 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
 
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
-      if (/^\d$/.test(event.key)) addDigit(event.key);
+      if (/^\d$/.test(event.key)) {
+        burstRef.current?.(innerWidth * (0.44 + Math.random() * 0.12), innerHeight * (0.58 + Math.random() * 0.18));
+        addDigit(event.key);
+      }
       if (event.key === "Backspace") {
         setDigits((value) => value.slice(0, -1));
         setError(false);
@@ -221,7 +243,7 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <main className="pin-gate">
-      <LoginFireworks />
+      <LoginFireworks burstRef={burstRef} />
       <section className="pin-card" aria-labelledby="pin-title">
         <span className="pin-badge">✦ Happy New Year 2027 ✦</span>
         <p className="pin-kicker">A LITTLE SURPRISE AWAITS</p>
@@ -238,7 +260,16 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "back",
           ].map((key, i) => key ? (
             <button key={key} type="button" aria-label={key === "back" ? "Delete last digit" : key}
-              onClick={() => key === "back" ? (setDigits((value) => value.slice(0, -1)), setError(false)) : addDigit(key)}>
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                burstRef.current?.(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                if (key === "back") {
+                  setDigits((value) => value.slice(0, -1));
+                  setError(false);
+                } else {
+                  addDigit(key);
+                }
+              }}>
               {key === "back" ? "⌫" : key}
             </button>
           ) : <span key={`empty-${i}`} aria-hidden="true" />)}
@@ -387,37 +418,52 @@ function Chapter({ index, onOpen }: { index: number; onOpen: () => void }) {
 
 export default function Page() {
   const index = useSyncExternalStore(subscribe, currentChapter, () => 0);
-  const audio = useRef<HTMLAudioElement>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
   const unlockedRef = useRef(false);
   const [unlocked, setUnlocked] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  const destroyAudio = useCallback(() => {
     const player = audio.current;
     if (!player) return;
+    player.pause();
+    player.removeAttribute("src");
+    player.src = "";
+    player.load();
+    audio.current = null;
+    setPlaying(false);
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.playbackState = "none";
+    }
+  }, []);
 
+  const createAudio = useCallback(() => {
+    if (audio.current) return audio.current;
+    const player = new Audio("/song.mp3");
+    player.loop = true;
+    player.preload = "auto";
+    player.volume = 0.45;
+    player.addEventListener("playing", () => setPlaying(true));
+    player.addEventListener("pause", () => setPlaying(false));
+    player.addEventListener("ended", () => setPlaying(false));
+    audio.current = player;
+    return player;
+  }, []);
+
+  useEffect(() => {
     if (!unlocked) {
       unlockedRef.current = false;
-      player.pause();
-      player.currentTime = 0;
+      destroyAudio();
       return;
     }
 
     unlockedRef.current = true;
-    if (player.paused && !document.hidden) {
-      player.volume = 0.45;
-      player.play()
-        .then(() => setFailed(false))
-        .catch(() => setFailed(true));
-    }
-
     const stopPlayback = () => {
-      player.pause();
-    };
-    const stopAndReset = () => {
-      player.pause();
-      player.currentTime = 0;
+      audio.current?.pause();
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "paused";
+      }
     };
     const stopWhenHidden = () => {
       if (document.hidden || document.visibilityState === "hidden") {
@@ -425,33 +471,36 @@ export default function Page() {
       }
     };
 
-    window.addEventListener("pagehide", stopAndReset);
-    window.addEventListener("beforeunload", stopAndReset);
-    window.addEventListener("unload", stopAndReset);
+    window.addEventListener("pagehide", destroyAudio);
+    window.addEventListener("beforeunload", destroyAudio);
+    window.addEventListener("unload", destroyAudio);
     document.addEventListener("visibilitychange", stopWhenHidden);
     document.addEventListener("freeze", stopPlayback);
     return () => {
-      window.removeEventListener("pagehide", stopAndReset);
-      window.removeEventListener("beforeunload", stopAndReset);
-      window.removeEventListener("unload", stopAndReset);
+      window.removeEventListener("pagehide", destroyAudio);
+      window.removeEventListener("beforeunload", destroyAudio);
+      window.removeEventListener("unload", destroyAudio);
       document.removeEventListener("visibilitychange", stopWhenHidden);
       document.removeEventListener("freeze", stopPlayback);
-      stopAndReset();
+      destroyAudio();
     };
-  }, [unlocked]);
+  }, [unlocked, destroyAudio]);
 
   function startMusic() {
-    const player = audio.current;
-    if (!unlockedRef.current || !player || !player.paused || document.hidden) return;
+    if (!unlockedRef.current || document.hidden) return;
+    const player = createAudio();
+    if (!player.paused) return;
     setFailed(false);
     player.volume = 0.45;
-    player.play().catch(() => setFailed(true));
+    player.play()
+      .then(() => setFailed(false))
+      .catch(() => setFailed(true));
   }
 
   function toggleMusic() {
+    if (!unlockedRef.current) return;
     const player = audio.current;
-    if (!unlockedRef.current || !player) return;
-    if (!player.paused) {
+    if (player && !player.paused) {
       player.pause();
       return;
     }
@@ -466,20 +515,6 @@ export default function Page() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <audio
-        ref={audio}
-        src="/first-light.mp3"
-        preload="none"
-        loop
-        onPlay={(event) => {
-          if (!unlockedRef.current) {
-            event.currentTarget.pause();
-            event.currentTarget.currentTime = 0;
-          }
-        }}
-        onPlaying={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      />
       {!unlocked ? <PinGate onUnlock={unlockSite} /> : (
         <div className={"story relative isolate flex flex-col " + (index === 0 ? "cover" : "inside")}>
           <Sky open={index === 0 || index === 6} />
